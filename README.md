@@ -21,9 +21,17 @@ this code.
 |---|---|---|
 | `01_comparison_all_methods.R` | Figure 2 / Table S1 | Regression imputation, Hot Deck, Multiple Imputation, NIBAS (continuous Y) |
 | `02_NIBASY2_vs_hotdeck.R` | Figure 3 / Table S2 | Hot Deck vs. NIBAS-Y2, our proposed extension of NIBAS to a binary outcome (Y), via a latent-variable probit formulation |
+| `03_prior_sensitivity.R` | Supplementary Figure S2 | NIBAS only: sensitivity of its estimate/coverage to the prior mean on rho(X,Y\|Z,U,V) |
+| `04_sample_size_varying.R` | Supplementary Figure S1 | All four methods from `01_comparison_all_methods.R`, across a grid of file sizes (n = 2,000 to 50,000) |
 
 NIBAS is the Non-Iterative Bayesian Approach to Statistical Matching
 (Rässler, 2003). NIBAS-Y2 is the extension proposed in this paper.
+
+`01_comparison_all_methods.R` and `02_NIBASY2_vs_hotdeck.R` are the two main
+simulation studies. `03_prior_sensitivity.R` and `04_sample_size_varying.R`
+are secondary robustness checks built on top of the same data-generating
+mechanism and method implementations, included for full transparency and
+to support the Supplementary Figures.
 
 ## Requirements
 
@@ -34,15 +42,20 @@ NIBAS is the Non-Iterative Bayesian Approach to Statistical Matching
   install.packages(c("MASS", "ggplot2", "ggtext"))
   ```
 
+  (`ggtext` is only used by `01_comparison_all_methods.R` and
+  `02_NIBASY2_vs_hotdeck.R`, for the panel-label formatting in Figures 2
+  and 3.)
+
 - Optional: `FNN`, for fast nearest-neighbour search used by Hot Deck
-  matching. Without it, both scripts fall back automatically to a correct
-  but slower brute-force search.
+  matching. Without it, the relevant scripts fall back automatically to a
+  correct but slower brute-force search.
 
   ```r
   install.packages("FNN")
   ```
 
-`02_NIBASY2_vs_hotdeck.R` also uses the base-R `parallel` package
+`02_NIBASY2_vs_hotdeck.R`, `03_prior_sensitivity.R`, and
+`04_sample_size_varying.R` also use the base-R `parallel` package
 (`mclapply`), which ships with R.
 
 ## How to run
@@ -52,6 +65,8 @@ From inside this folder:
 ```r
 source("01_comparison_all_methods.R")
 source("02_NIBASY2_vs_hotdeck.R")
+source("03_prior_sensitivity.R")
+source("04_sample_size_varying.R")
 ```
 
 or from the shell:
@@ -59,21 +74,24 @@ or from the shell:
 ```sh
 Rscript 01_comparison_all_methods.R
 Rscript 02_NIBASY2_vs_hotdeck.R
+Rscript 03_prior_sensitivity.R
+Rscript 04_sample_size_varying.R
 ```
 
-The two scripts are independent of each other and can be run in either
-order, or on their own.
+All four scripts are independent of each other and can be run in any order,
+or on their own.
 
 ### What each run produces
 
-Both scripts write their outputs into the current working directory:
+Each script writes its outputs into the current working directory:
 
 - a cached `.rds` file with the raw simulation draws
 - a `*_raw_replications.csv` audit trail (one row per method x scenario x
-  replicate)
+  replicate, or x prior mean / sample size for scripts 03 and 04)
 - a `*_performance.csv` summary table (bias, RMSE, empirical SE, coverage by
   method and scenario)
-- a `.png` figure (Figure 2 or Figure 3 of the manuscript)
+- a `.png` figure (Figure 2, Figure 3, or the corresponding Supplementary
+  Figure)
 
 ### Runtime
 
@@ -83,24 +101,36 @@ Both scripts write their outputs into the current working directory:
   N = 100,000 per file, m = 100 imputations for MI/NIBAS).
 - `02_NIBASY2_vs_hotdeck.R` parallelises across replicates with
   `parallel::mclapply()` and takes roughly **45-60 minutes on 8 cores**.
-  `mclapply()` does not fork on Windows, where it automatically falls back
-  to running serially (correct, just slower).
+- `03_prior_sensitivity.R` is the **slowest** script: 4 scenarios x 200
+  replications x 7 prior means, each a full 100-imputation NIBAS fit. It
+  parallelises across the 4 scenarios, but still takes **several hours**
+  even so.
+- `04_sample_size_varying.R` parallelises across all 28 (scenario,
+  sample-size) grid cells and takes **well under an hour** on a multi-core
+  machine, since most cells use far fewer than 100,000 rows per file.
 
-Both scripts cache their simulation output to an `.rds` file after the
-first run. Re-running the script loads the cache and regenerates the CSVs
-and figure in seconds; set `FORCE_RERUN <- TRUE` at the top of the script
-(or delete the `.rds` file) to redo the simulation from scratch.
+`mclapply()` forks processes and is not available on Windows; scripts that
+use it (02-04) automatically fall back to running jobs serially there
+(correct, just slower).
+
+Every script caches its simulation output to an `.rds` file after the first
+run. Re-running the script loads the cache and regenerates the CSVs and
+figure in seconds; set `FORCE_RERUN <- TRUE` at the top of the script (or
+delete the `.rds` file) to redo the simulation from scratch.
 
 ### Reproducibility
 
-Both scripts use fixed seeds (123-based) and are deterministic:
+All four scripts use fixed seeds and are deterministic:
 
 - `01_comparison_all_methods.R` uses one continuous RNG stream across all
   four scenarios, so it must be run serially with the scenarios in order
-  (as the script does).
+  (as the script does) to reproduce the published figure exactly.
 - `02_NIBASY2_vs_hotdeck.R` seeds each (scenario, replicate) job
-  independently, so results are identical no matter how many cores are
-  used.
+  independently in `run_job()`, and `03_prior_sensitivity.R` /
+  `04_sample_size_varying.R` seed each (scenario) / (scenario, sample-size)
+  job independently in `run_scenario()` / `run_cell()`. For all three,
+  results are identical no matter how many cores are used, or whether
+  `PARALLEL` is left `TRUE` or set to `FALSE`.
 
 ## Contact
 
