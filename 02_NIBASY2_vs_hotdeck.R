@@ -45,10 +45,10 @@
 #   regenerate it from scratch.
 #
 # OUTPUTS (written to the working directory)
-#   catnibas_vs_hotdeck_raw.rds              - cached simulation draws
-#   catnibas_vs_hotdeck_raw_replications.csv - per-replicate audit trail
-#   catnibas_vs_hotdeck_performance.csv      - bias / RMSE / coverage table
-#   catnibas_vs_hotdeck.png                  - Figure 3
+#   nibas_y2_vs_hotdeck_raw.rds              - cached simulation draws
+#   nibas_y2_vs_hotdeck_raw_replications.csv - per-replicate audit trail
+#   nibas_y2_vs_hotdeck_performance.csv      - bias / RMSE / coverage table
+#   nibas_y2_vs_hotdeck.png                  - Figure 3
 #
 # REQUIRES: MASS, ggplot2, ggtext (base-R 'parallel' is used for mclapply())
 #   install.packages(c("MASS", "ggplot2", "ggtext"))
@@ -60,7 +60,7 @@ suppressPackageStartupMessages({ library(MASS); library(ggplot2); library(ggtext
 HAVE_FNN <- requireNamespace("FNN", quietly = TRUE)
 
 FORCE_RERUN <- FALSE
-RDS_CACHE   <- "catnibas_vs_hotdeck_raw.rds"
+RDS_CACHE   <- "nibas_y2_vs_hotdeck_raw.rds"
 
 ## ---------------------------- settings -------------------------------------
 N1 <- 100000; N2 <- 100000
@@ -267,8 +267,8 @@ raw <- rbind(
              Covered = as.integer(R$nb_lo <= truth_vec & truth_vec <= R$nb_hi))
 )
 raw <- raw[order(raw$rho_ZW, raw$Method, raw$Rep), ]
-write.csv(raw, "catnibas_vs_hotdeck_raw_replications.csv", row.names = FALSE)
-cat(sprintf("Saved: catnibas_vs_hotdeck_raw_replications.csv (%d rows)\n", nrow(raw)))
+write.csv(raw, "nibas_y2_vs_hotdeck_raw_replications.csv", row.names = FALSE)
+cat(sprintf("Saved: nibas_y2_vs_hotdeck_raw_replications.csv (%d rows)\n", nrow(raw)))
 chk <- aggregate(Covered ~ rho_ZW + Method, data = raw, FUN = mean)
 cat("\nCross-check -- coverage recomputed directly from the raw file:\n")
 print(chk, row.names = FALSE)
@@ -320,8 +320,8 @@ print(results[, c("rho_ZW", "CIA_status", "Method", "beta1_true", "Mean_beta1",
 ## table (everything the figure needs -- Mean_beta1, CI_lower/upper, etc.)
 ## is already safely on disk and the plot can be redone from it directly,
 ## with no need to re-run anything above.
-write.csv(results, "catnibas_vs_hotdeck_performance.csv", row.names = FALSE)
-cat("\nSaved: catnibas_vs_hotdeck_performance.csv (everything the figure below needs)\n")
+write.csv(results, "nibas_y2_vs_hotdeck_performance.csv", row.names = FALSE)
+cat("\nSaved: nibas_y2_vs_hotdeck_performance.csv (everything the figure below needs)\n")
 
 ## ---------------------------- figure (Figure 3) ------------------------------
 fig <- results
@@ -355,5 +355,5 @@ g <- ggplot(fig, aes(x = Mean_beta1, y = Method)) +
         axis.text.y = element_text(size = 10),
         axis.text.x = element_text(size = 9))
 
-ggsave("catnibas_vs_hotdeck.png", plot = g, width = 25, height = 15, units = "cm", dpi = 600)
-cat("Figure written: catnibas_vs_hotdeck.png\n")
+ggsave("nibas_y2_vs_hotdeck.png", plot = g, width = 25, height = 15, units = "cm", dpi = 600)
+cat("Figure written: nibas_y2_vs_hotdeck.png\n")
