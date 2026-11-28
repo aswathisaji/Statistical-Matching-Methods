@@ -20,7 +20,7 @@ this code.
 | Script | Reproduces | Compares |
 |---|---|---|
 | `01_comparison_all_methods.R` | Figure 2 / Table S1 | Regression imputation, Hot Deck, Multiple Imputation, NIBAS (continuous Y) |
-| `02_catnibas_vs_hotdeck.R` | Figure 3 / Table S2 | Hot Deck vs. NIBAS-Y2, our proposed extension of NIBAS to a binary outcome (Y), via a latent-variable probit formulation |
+| `02_NIBASY2_vs_hotdeck.R` | Figure 3 / Table S2 | Hot Deck vs. NIBAS-Y2, our proposed extension of NIBAS to a binary outcome (Y), via a latent-variable probit formulation |
 
 NIBAS is the Non-Iterative Bayesian Approach to Statistical Matching
 (Rässler, 2003). NIBAS-Y2 is the extension proposed in this paper.
@@ -42,7 +42,7 @@ NIBAS is the Non-Iterative Bayesian Approach to Statistical Matching
   install.packages("FNN")
   ```
 
-`02_catnibas_vs_hotdeck.R` also uses the base-R `parallel` package
+`02_NIBASY2_vs_hotdeck.R` also uses the base-R `parallel` package
 (`mclapply`), which ships with R.
 
 ## How to run
@@ -51,14 +51,14 @@ From inside this folder:
 
 ```r
 source("01_comparison_all_methods.R")
-source("02_catnibas_vs_hotdeck.R")
+source("02_NIBASY2_vs_hotdeck.R")
 ```
 
 or from the shell:
 
 ```sh
 Rscript 01_comparison_all_methods.R
-Rscript 02_catnibas_vs_hotdeck.R
+Rscript 02_NIBASY2_vs_hotdeck.R
 ```
 
 The two scripts are independent of each other and can be run in either
@@ -81,7 +81,7 @@ Both scripts write their outputs into the current working directory:
   design** (see the comment in the script for why) and takes **several
   hours** for the full run (4 scenarios x 200 replications x 4 methods,
   N = 100,000 per file, m = 100 imputations for MI/NIBAS).
-- `02_catnibas_vs_hotdeck.R` parallelises across replicates with
+- `02_NIBASY2_vs_hotdeck.R` parallelises across replicates with
   `parallel::mclapply()` and takes roughly **45-60 minutes on 8 cores**.
   `mclapply()` does not fork on Windows, where it automatically falls back
   to running serially (correct, just slower).
@@ -98,7 +98,7 @@ Both scripts use fixed seeds (123-based) and are deterministic:
 - `01_comparison_all_methods.R` uses one continuous RNG stream across all
   four scenarios, so it must be run serially with the scenarios in order
   (as the script does).
-- `02_catnibas_vs_hotdeck.R` seeds each (scenario, replicate) job
+- `02_NIBASY2_vs_hotdeck.R` seeds each (scenario, replicate) job
   independently, so results are identical no matter how many cores are
   used.
 
